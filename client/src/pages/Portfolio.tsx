@@ -5,6 +5,14 @@ import { Button } from "@/components/ui/button";
 import { useProjects } from "@/hooks/use-projects";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MapPin, Calendar } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogDescription,
+} from "@/components/ui/dialog";
 
 export default function Portfolio() {
   const { data: projects, isLoading } = useProjects();
@@ -61,51 +69,72 @@ export default function Portfolio() {
           ) : (
             <AnimatePresence mode="popLayout">
               {filteredProjects?.map((project) => (
-                <motion.div
-                  key={project.id}
-                  layout
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.9 }}
-                  transition={{ duration: 0.3 }}
-                  className="group"
-                >
-                  <div className="relative overflow-hidden rounded-2xl shadow-lg aspect-[4/3] mb-4 bg-muted">
-                    <img
-                      src={project.imageUrl}
-                      alt={project.title}
-                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                    />
-                    <div className="absolute top-4 right-4">
-                      <Badge className="bg-white/90 text-primary hover:bg-white backdrop-blur-sm shadow-sm">
-                        {project.category}
-                      </Badge>
-                    </div>
-                  </div>
-                  
-                  <div className="space-y-2">
-                    <div className="flex items-center gap-4 text-sm text-muted-foreground mb-1">
-                      {project.location && (
-                        <div className="flex items-center gap-1">
-                          <MapPin className="w-3 h-3" />
-                          {project.location}
+                <Dialog key={project.id}>
+                  <DialogTrigger asChild>
+                    <motion.div
+                      layout
+                      initial={{ opacity: 0, scale: 0.9 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.9 }}
+                      transition={{ duration: 0.3 }}
+                      className="group cursor-pointer"
+                    >
+                      <div className="relative overflow-hidden rounded-2xl shadow-lg aspect-[4/3] mb-4 bg-muted">
+                        <img
+                          src={project.imageUrl}
+                          alt={project.title}
+                          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                        />
+                        <div className="absolute top-4 right-4">
+                          <Badge className="bg-white/90 text-primary hover:bg-white backdrop-blur-sm shadow-sm">
+                            {project.category}
+                          </Badge>
                         </div>
-                      )}
-                      {project.completionDate && (
-                        <div className="flex items-center gap-1">
-                          <Calendar className="w-3 h-3" />
-                          {project.completionDate}
+                      </div>
+                      
+                      <div className="space-y-2">
+                        <div className="flex items-center gap-4 text-sm text-muted-foreground mb-1">
+                          {project.location && (
+                            <div className="flex items-center gap-1">
+                              <MapPin className="w-3 h-3" />
+                              {project.location}
+                            </div>
+                          )}
+                          {project.completionDate && (
+                            <div className="flex items-center gap-1">
+                              <Calendar className="w-3 h-3" />
+                              {project.completionDate}
+                            </div>
+                          )}
                         </div>
-                      )}
+                        <h3 className="text-xl font-bold group-hover:text-primary transition-colors">
+                          {project.title}
+                        </h3>
+                        <p className="text-muted-foreground text-sm line-clamp-2">
+                          {project.description}
+                        </p>
+                      </div>
+                    </motion.div>
+                  </DialogTrigger>
+                  <DialogContent className="max-w-4xl border-none bg-transparent shadow-none p-0">
+                    <DialogHeader className="sr-only">
+                      <DialogTitle>{project.title}</DialogTitle>
+                      <DialogDescription>{project.description}</DialogDescription>
+                    </DialogHeader>
+                    <div className="relative rounded-lg overflow-hidden bg-black/80 backdrop-blur-sm">
+                      <img
+                        src={project.imageUrl}
+                        alt={project.title}
+                        className="w-full h-[60vh] md:h-[80vh] object-contain"
+                      />
+                      <div className="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-black/90 to-transparent text-white">
+                        <Badge className="bg-secondary text-secondary-foreground mb-2">{project.category}</Badge>
+                        <h3 className="text-2xl font-bold mb-2">{project.title}</h3>
+                        <p className="text-gray-200">{project.description}</p>
+                      </div>
                     </div>
-                    <h3 className="text-xl font-bold group-hover:text-primary transition-colors">
-                      {project.title}
-                    </h3>
-                    <p className="text-muted-foreground text-sm line-clamp-2">
-                      {project.description}
-                    </p>
-                  </div>
-                </motion.div>
+                  </DialogContent>
+                </Dialog>
               ))}
             </AnimatePresence>
           )}

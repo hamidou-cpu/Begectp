@@ -1,65 +1,65 @@
-import { pgTable, text, serial, timestamp, varchar, integer } from "drizzle-orm/pg-core";
+import { sqliteTable, text, integer } from "drizzle-orm/sqlite-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-export const contactMessages = pgTable("contact_messages", {
-  id: serial("id").primaryKey(),
-  name: varchar("name", { length: 100 }).notNull(),
-  email: varchar("email", { length: 255 }).notNull(),
-  phone: varchar("phone", { length: 20 }),
-  subject: varchar("subject", { length: 255 }).notNull(),
+export const contactMessages = sqliteTable("contact_messages", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  name: text("name").notNull(),
+  email: text("email").notNull(),
+  phone: text("phone"),
+  subject: text("subject").notNull(),
   message: text("message").notNull(),
-  createdAt: timestamp("created_at").defaultNow(),
+  createdAt: text("created_at").$defaultFn(() => new Date().toISOString()),
 });
 
-export const quoteRequests = pgTable("quote_requests", {
-  id: serial("id").primaryKey(),
-  name: varchar("name", { length: 100 }).notNull(),
-  email: varchar("email", { length: 255 }).notNull(),
-  phone: varchar("phone", { length: 20 }).notNull(),
-  projectType: varchar("project_type", { length: 100 }).notNull(),
+export const quoteRequests = sqliteTable("quote_requests", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  name: text("name").notNull(),
+  email: text("email").notNull(),
+  phone: text("phone").notNull(),
+  projectType: text("project_type").notNull(),
   description: text("description").notNull(),
-  location: varchar("location", { length: 255 }),
-  estimatedStartDate: varchar("estimated_start_date", { length: 50 }),
-  createdAt: timestamp("created_at").defaultNow(),
+  location: text("location"),
+  estimatedStartDate: text("estimated_start_date"),
+  createdAt: text("created_at").$defaultFn(() => new Date().toISOString()),
 });
 
-export const projects = pgTable("projects", {
-  id: serial("id").primaryKey(),
-  title: varchar("title", { length: 200 }).notNull(),
-  category: varchar("category", { length: 100 }).notNull(),
+export const projects = sqliteTable("projects", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  title: text("title").notNull(),
+  category: text("category").notNull(),
   description: text("description").notNull(),
   imageUrl: text("image_url").notNull(),
-  location: varchar("location", { length: 100 }),
-  completionDate: varchar("completion_date", { length: 50 }),
+  location: text("location"),
+  completionDate: text("completion_date"),
 });
 
-export const testimonials = pgTable("testimonials", {
-  id: serial("id").primaryKey(),
-  clientName: varchar("client_name", { length: 100 }).notNull(),
-  role: varchar("role", { length: 100 }),
-  company: varchar("company", { length: 100 }),
+export const testimonials = sqliteTable("testimonials", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  clientName: text("client_name").notNull(),
+  role: text("role"),
+  company: text("company"),
   content: text("content").notNull(),
   rating: integer("rating").default(5),
 });
 
-export const teamMembers = pgTable("team_members", {
-  id: serial("id").primaryKey(),
-  name: varchar("name", { length: 100 }).notNull(),
-  role: varchar("role", { length: 100 }).notNull(),
+export const teamMembers = sqliteTable("team_members", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  name: text("name").notNull(),
+  role: text("role").notNull(),
   bio: text("bio"),
   imageUrl: text("image_url").notNull(),
 });
 
-export const partners = pgTable("partners", {
-  id: serial("id").primaryKey(),
-  name: varchar("name", { length: 100 }).notNull(),
+export const partners = sqliteTable("partners", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  name: text("name").notNull(),
   logoUrl: text("logo_url").notNull(),
 });
 
-export const siteSettings = pgTable("site_settings", {
-  id: serial("id").primaryKey(),
-  key: varchar("key", { length: 100 }).notNull().unique(),
+export const siteSettings = sqliteTable("site_settings", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  key: text("key").notNull().unique(),
   value: text("value").notNull(),
 });
 
@@ -88,3 +88,4 @@ export type Partner = typeof partners.$inferSelect;
 export type InsertPartner = z.infer<typeof insertPartnerSchema>;
 
 export type SiteSetting = typeof siteSettings.$inferSelect;
+

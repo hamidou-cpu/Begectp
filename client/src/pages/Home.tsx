@@ -11,6 +11,14 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogDescription,
+} from "@/components/ui/dialog";
 import { useProjects } from "@/hooks/use-projects";
 import { useTestimonials } from "@/hooks/use-testimonials";
 import { usePartners } from "@/hooks/use-partners";
@@ -55,13 +63,13 @@ export default function Home() {
             </p>
             <div className="flex flex-col sm:flex-row gap-4">
               <Link href="/devis">
-                <Button size="lg" className="bg-secondary text-secondary-foreground hover:bg-secondary/90 font-bold text-lg px-8 h-14">
+                <Button size="lg" className="bg-secondary text-secondary-foreground hover:bg-secondary/90 hover:-translate-y-1 hover:shadow-lg transition-all duration-300 font-bold text-lg px-8 h-14">
                   Demander un devis
                   <ArrowRight className="ml-2 w-5 h-5" />
                 </Button>
               </Link>
               <Link href="/realisations">
-                <Button size="lg" variant="outline" className="text-white border-white hover:bg-white/10 font-bold text-lg px-8 h-14">
+                <Button size="lg" variant="outline" className="text-white border-white hover:bg-white/10 hover:-translate-y-1 hover:shadow-lg transition-all duration-300 font-bold text-lg px-8 h-14">
                   Nos Réalisations
                 </Button>
               </Link>
@@ -106,9 +114,9 @@ export default function Home() {
                 transition={{ delay: i * 0.2 }}
                 viewport={{ once: true }}
               >
-                <Card className="h-full hover:shadow-xl hover:border-secondary transition-all duration-300 group cursor-default">
+                <Card className="h-full hover:shadow-2xl hover:border-secondary hover:-translate-y-2 transition-all duration-300 group cursor-default">
                   <CardContent className="p-8">
-                    <div className="bg-primary/5 p-4 rounded-xl w-fit mb-6 group-hover:bg-primary group-hover:text-white transition-colors">
+                    <div className="bg-primary/5 p-4 rounded-xl w-fit mb-6 group-hover:bg-primary group-hover:text-white transition-colors duration-300">
                       {item.icon}
                     </div>
                     <h4 className="text-xl font-bold mb-3">{item.title}</h4>
@@ -151,26 +159,47 @@ export default function Home() {
           ) : (
             <div className="grid md:grid-cols-3 gap-8">
               {projects?.slice(0, 3).map((project, i) => (
-                <motion.div
-                  key={project.id}
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  whileInView={{ opacity: 1, scale: 1 }}
-                  transition={{ delay: i * 0.1 }}
-                  viewport={{ once: true }}
-                  className="group relative overflow-hidden rounded-2xl shadow-lg aspect-[4/3]"
-                >
-                  <img
-                    src={project.imageUrl}
-                    alt={project.title}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-90 transition-opacity" />
-                  <div className="absolute bottom-0 left-0 right-0 p-6 text-white translate-y-2 group-hover:translate-y-0 transition-transform">
-                    <Badge className="bg-secondary text-secondary-foreground mb-2">{project.category}</Badge>
-                    <h4 className="text-xl font-bold mb-1">{project.title}</h4>
-                    <p className="text-sm text-gray-300 line-clamp-2">{project.description}</p>
-                  </div>
-                </motion.div>
+                <Dialog key={project.id}>
+                  <DialogTrigger asChild>
+                    <motion.div
+                      initial={{ opacity: 0, scale: 0.95 }}
+                      whileInView={{ opacity: 1, scale: 1 }}
+                      transition={{ delay: i * 0.1 }}
+                      viewport={{ once: true }}
+                      className="group relative overflow-hidden rounded-2xl shadow-lg aspect-[4/3] cursor-pointer"
+                    >
+                      <img
+                        src={project.imageUrl}
+                        alt={project.title}
+                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-90 transition-opacity" />
+                      <div className="absolute bottom-0 left-0 right-0 p-6 text-white translate-y-2 group-hover:translate-y-0 transition-transform">
+                        <Badge className="bg-secondary text-secondary-foreground mb-2">{project.category}</Badge>
+                        <h4 className="text-xl font-bold mb-1">{project.title}</h4>
+                        <p className="text-sm text-gray-300 line-clamp-2">{project.description}</p>
+                      </div>
+                    </motion.div>
+                  </DialogTrigger>
+                  <DialogContent className="max-w-4xl border-none bg-transparent shadow-none p-0">
+                    <DialogHeader className="sr-only">
+                      <DialogTitle>{project.title}</DialogTitle>
+                      <DialogDescription>{project.description}</DialogDescription>
+                    </DialogHeader>
+                    <div className="relative rounded-lg overflow-hidden bg-black/80 backdrop-blur-sm">
+                      <img
+                        src={project.imageUrl}
+                        alt={project.title}
+                        className="w-full h-[60vh] md:h-[80vh] object-contain"
+                      />
+                      <div className="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-black/90 to-transparent text-white">
+                        <Badge className="bg-secondary text-secondary-foreground mb-2">{project.category}</Badge>
+                        <h3 className="text-2xl font-bold mb-2">{project.title}</h3>
+                        <p className="text-gray-200">{project.description}</p>
+                      </div>
+                    </div>
+                  </DialogContent>
+                </Dialog>
               ))}
             </div>
           )}
@@ -267,11 +296,11 @@ export default function Home() {
           <div className="relative flex overflow-x-hidden group">
             <div className="py-8 animate-marquee whitespace-nowrap flex items-center">
               {partners.concat(partners).map((partner, i) => (
-                <div key={`${partner.id}-${i}`} className="mx-8 grayscale hover:grayscale-0 transition-all duration-300 opacity-60 hover:opacity-100 flex items-center justify-center">
+                <div key={`${partner.id}-${i}`} className="mx-12 grayscale hover:grayscale-0 transition-all duration-300 opacity-60 hover:opacity-100 flex items-center justify-center">
                   <img 
                     src={partner.logoUrl} 
                     alt={partner.name} 
-                    className="h-12 md:h-16 w-auto object-contain"
+                    className="h-20 md:h-28 w-auto object-contain"
                   />
                 </div>
               ))}
@@ -279,11 +308,11 @@ export default function Home() {
 
             <div className="absolute top-0 py-8 animate-marquee2 whitespace-nowrap flex items-center">
               {partners.concat(partners).map((partner, i) => (
-                <div key={`${partner.id}-clone-${i}`} className="mx-8 grayscale hover:grayscale-0 transition-all duration-300 opacity-60 hover:opacity-100 flex items-center justify-center">
+                <div key={`${partner.id}-clone-${i}`} className="mx-12 grayscale hover:grayscale-0 transition-all duration-300 opacity-60 hover:opacity-100 flex items-center justify-center">
                   <img 
                     src={partner.logoUrl} 
                     alt={partner.name} 
-                    className="h-12 md:h-16 w-auto object-contain"
+                    className="h-20 md:h-28 w-auto object-contain"
                   />
                 </div>
               ))}
@@ -305,7 +334,7 @@ export default function Home() {
             Contactez notre équipe d'experts pour une étude personnalisée et gratuite de votre chantier.
           </p>
           <Link href="/contact">
-            <Button size="lg" className="bg-secondary text-secondary-foreground hover:bg-white hover:text-primary font-bold text-lg px-10 h-16 shadow-lg shadow-black/20">
+            <Button size="lg" className="bg-secondary text-secondary-foreground hover:bg-white hover:text-primary hover:-translate-y-1 hover:shadow-xl transition-all duration-300 font-bold text-lg px-10 h-16 shadow-lg shadow-black/20">
               Parlons de votre projet
             </Button>
           </Link>
